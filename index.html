@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Jeu - Évasion</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Courier New', monospace;
+      background: url('https://images.unsplash.com/photo-1505691938895-1758d7feb511') no-repeat center/cover;
+      color: #fff;
+      text-align: center;
+    }
+
+    .overlay {
+      background-color: rgba(0,0,0,0.8);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: 40px;
+      letter-spacing: 3px;
+      margin-bottom: 20px;
+      color: #ff4444;
+    }
+
+    #timer {
+      font-size: 100px;
+      font-weight: bold;
+      background: rgba(0,0,0,0.6);
+      padding: 30px 60px;
+      border-radius: 20px;
+      box-shadow: 0 0 30px red;
+      margin-bottom: 30px;
+    }
+
+    .danger {
+      color: red;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0.5; }
+    }
+
+    button {
+      margin: 10px;
+      padding: 15px 30px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    #startBtn {
+      background-color: #1e7e34;
+      color: white;
+    }
+
+    #startBtn:hover {
+      background-color: #28a745;
+      transform: scale(1.1);
+    }
+
+    #endBtn {
+      background-color: #8b0000;
+      color: white;
+    }
+
+    #endBtn:hover {
+      background-color: red;
+      transform: scale(1.1);
+    }
+
+  </style>
+</head>
+<body>
+
+<div class="overlay">
+  <h1>⚠ ÉVASION ⚠</h1>
+  <div id="timer">30:00</div>
+
+  <button id="startBtn">▶ Commencer</button>
+  <button id="endBtn">⛔ Terminer</button>
+</div>
+
+<audio id="mainAudio" src="audio_principal.mp3"></audio>
+<audio id="endAudio" src="audio_fin.mp3"></audio>
+
+<script>
+  let duration = 30 * 60;
+  let timer = duration;
+  let interval = null;
+
+  const display = document.getElementById("timer");
+  const mainAudio = document.getElementById("mainAudio");
+  const endAudio = document.getElementById("endAudio");
+
+  function updateDisplay() {
+    let minutes = Math.floor(timer / 60);
+    let seconds = timer % 60;
+    display.textContent = `${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
+
+    if (timer <= 60) {
+      display.classList.add("danger");
+    }
+  }
+
+  document.getElementById("startBtn").addEventListener("click", () => {
+    if (interval) return;
+
+    mainAudio.play();
+
+    // Attendre 30 secondes avant de lancer le chrono
+    setTimeout(() => {
+      interval = setInterval(() => {
+        timer--;
+        updateDisplay();
+
+        if (timer <= 0) {
+          clearInterval(interval);
+          mainAudio.pause();
+          endAudio.play();
+        }
+      }, 1000);
+    }, 30000);
+  });
+
+  document.getElementById("endBtn").addEventListener("click", () => {
+    clearInterval(interval);
+    mainAudio.pause();
+    endAudio.play();
+  });
+
+  updateDisplay();
+</script>
+
+</body>
+</html>
